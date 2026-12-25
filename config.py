@@ -60,8 +60,13 @@ class Settings(BaseSettings):
     OTP_MAX_ATTEMPTS: int = 5
     OTP_RESEND_COOLDOWN: int = 60
 
-    # ---------- CORS ----------
-    CORS_ORIGINS: list[str] = ["http://localhost:5500"]
+    # স্থানীয় frontend ও অনুমোদিত client origin থেকে API ব্যবহার করতে দেয়।
+    CORS_ORIGINS: list[str] = [
+        "http://localhost:5500",
+        "http://localhost:5501",
+        "http://127.0.0.1:5500",
+        "http://127.0.0.1:5501",
+    ]
 
     def model_post_init(self, __context) -> None:
         if not self.DATABASE_URL:

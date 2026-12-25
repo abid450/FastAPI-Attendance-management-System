@@ -14,9 +14,21 @@ x-celery-env: &celery-env
 
 x-celery-build: &celery-build
   context: .
-  dockerfile: Dockerfile
+  dockerfile: dockerfile
 
 services:
+  # ---------------- Static frontend ----------------
+  frontend:
+    image: python:3.12-alpine
+    command: ["python", "-m", "http.server", "5500", "--directory", "/srv/frontend", "--bind", "0.0.0.0"]
+    ports:
+      - "5501:5500"
+    volumes:
+      - ./frontend:/srv/frontend:ro
+    restart: unless-stopped
+    networks: [backend]
+    logging: *default-logging
+
   # ---------------- FastAPI application ----------------
   api:
     build: *celery-build
@@ -106,7 +118,7 @@ services:
     build: *celery-build
     image: attendance-api:latest
     command: >
-      celery -A celery worker
+      celery -A task.celery:celery_app worker
       -Q emails,default
       -n worker@%h
       --loglevel=info
@@ -127,7 +139,7 @@ services:
     networks: [backend]
     logging: *default-logging
     healthcheck:
-      test: ["CMD-SHELL", "celery -A celery inspect ping -d worker@$$HOSTNAME || exit 1"]
+      test: ["CMD-SHELL", "celery -A task.celery:celery_app inspect ping -d worker@$$HOSTNAME || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -138,7 +150,7 @@ services:
     build: *celery-build
     image: attendance-api:latest
     command: >
-      celery -A celery beat
+      celery -A task.celery:celery_app beat
       --loglevel=info
       --schedule=/tmp/celerybeat-schedule
 
@@ -156,13 +168,14 @@ services:
       - beat_data:/var/lib/celery
 
   # ---------------- Flower (monitoring UI, optional) ----------------
+    # ---------------- Flower (monitoring UI, optional) ----------------
   flower:
     build: *celery-build
     image: attendance-api:latest
     command: >
-      celery -A celery flower
+      celery -A task.celery:celery_app flower
       --port=5555
-      --basic_auth=${FLOWER_USER:-admin}:${FLOWER_PASSWORD:-admin}
+      --basic_auth=${FLOWER_USER}:${FLOWER_PASSWORD}
     env_file: .env
     environment: *celery-env
     ports:

@@ -1,5 +1,6 @@
 # task/celery.py  (inside the task/ package, NOT in the project root)
 from celery import Celery
+from celery.schedules import crontab
 from celery.signals import worker_ready, worker_shutdown
 from config import settings
 
@@ -37,8 +38,20 @@ celery_app.conf.update(
     task_routes={
         "tasks.send_otp_email":            {"queue": "emails"},
         "tasks.send_welcome_email":        {"queue": "emails"},
+        "tasks.send_employee_credentials": {"queue": "emails"},
         "tasks.send_generic_email":        {"queue": "emails"},
         "tasks.send_password_reset_email": {"queue": "emails"},
+        "tasks.send_late_attendance_email": {"queue": "emails"},
+    },
+    beat_schedule={
+        "alert-employees-missing-checkin-after-930": {
+            "task": "tasks.alert_missing_checkins",
+            "schedule": crontab(hour=9, minute=31, day_of_week="sun-thu"),
+        },
+        "mark-missing-attendance-after-office-close": {
+            "task": "tasks.mark_daily_absences",
+            "schedule": crontab(hour=18, minute=1, day_of_week="sun-thu"),
+        },
     },
 )
 

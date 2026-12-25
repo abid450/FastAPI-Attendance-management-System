@@ -1,0 +1,1 @@
+"""Attendance system application package."""

@@ -1,0 +1,103 @@
+﻿FASTAPI ATTENDANCE SYSTEM - INDUSTRY FEATURE PLAN
+==================================================
+
+Product direction
+-----------------
+Ei roadmap Bangladesh-er ekta company/SME-r attendance o basic HR operation-ke professional korar jonno. Priority holo attendance data-r accuracy, manager workflow, employee privacy, report/export, ebong reliable operation. Apatoto single-company deployment dhora hoyeche. SaaS multi-company support alada business decision-er por plan korte hobe. Full payroll calculation-er bodole prothome payroll-ready export/integration suparish kora hocche.
+
+CURRENT PROJECT FOUNDATION
+-------------------------
+Project-e ache:
+- FastAPI API, PostgreSQL, SQLAlchemy/Alembic, Pydantic schema.
+- Signup, email OTP, login, access/refresh token, Redis, Celery email task.
+- Employee, department, designation, branch, role/permission (RBAC) management.
+- Attendance check-in/check-out, nijer attendance history, admin summary.
+- Audit log, SQLAdmin, static HTML frontend, Docker Compose.
+
+Current technical blocker:
+- frontend/dashboard.html-e role assignment-er comment-er por literal backslash-n (\n) text ache. JavaScript comment-er sathe assignment line-ti comment hoye jete pare; tahole accessMode set hobe na. Prothome line-ti alada kore dashboard role flow regression check korte hobe.
+
+PRIORITY 0 - STABILITY AND ACCESS CONTROL
+-----------------------------------------
+1. Dashboard role flow fix
+   - Admin, active employee, inactive/suspended employee, ebong Employee profile chara account-er UI state sothik korte hobe.
+   - Employee shudhu nijer attendance dekhbe; company-wide attendance, admin summary, HR/report page admin permission chara pawa jabe na.
+   - Frontend menu hide kora sudhu UX; backend endpoint-eo permission enforce korte hobe.
+2. Regression and API safety
+   - 401 unauthenticated, 403 unauthorized, missing profile, inactive profile, expired token/refresh scenario cover korte hobe.
+   - Dashboard script-er syntax check ar API contract check automated workflow-e rakhte hobe.
+
+PRIORITY 1 - ATTENDANCE POLICY, SHIFT, AND LEAVE
+-----------------------------------------------
+1. Configurable attendance policy
+   - Friday/Saturday weekend ebong 10:00 late threshold ekhon code-e fixed. Admin-managed policy-te workweek, late threshold, grace period, minimum work hours, overtime rule, timezone, ebong effective date configure korte hobe.
+   - Branch-specific policy na thakle company default policy apply hobe.
+2. Holiday calendar
+   - Bangladesh public holiday o company holiday calendar add korte hobe.
+   - Holiday, weekly off, absent, approved leave, ebong pending attendance alada status-e report korte hobe.
+3. Shift and roster
+   - Shift create/update, employee/department/branch-e shift assignment, roster date-range, overnight shift, late/early departure calculation add korte hobe.
+   - Shift/policy change-er audit record rakhte hobe; purono attendance-r calculation nirdharito policy onujayi stable rakhte hobe.
+4. Leave management
+   - Leave type, leave request, date range, reason/attachment, balance, manager approval/rejection, cancellation workflow add korte hobe.
+   - Approved leave attendance summary-te absent hisebe count hobe na. Overlap, balance, approver, ebong status transition validate korte hobe.
+
+PRIORITY 1 - ADMIN WORKFLOW AND REPORTS
+--------------------------------------
+1. HR/admin web pages
+   - SQLAdmin/API-r pasapasi dashboard-e employee, department, designation, branch, role management-er usable interface add korte hobe.
+   - Employee profile create/activate/suspend, user link, manager, branch, department, designation assignment support korte hobe.
+2. Attendance reports
+   - Date range, employee, department, branch, status, late, absent, leave filter; pagination, totals, CSV/XLSX export add korte hobe.
+   - Export/API access role-protected hobe; kon admin export korlo seta audit log-e record korte hobe.
+3. Audit log interface
+   - Actor, action, entity, date filter, search, pagination diye read-only admin audit page add korte hobe.
+   - Sensitive field/password/token log ba export kora jabe na.
+
+PRIORITY 2 - EMPLOYEE SELF-SERVICE AND NOTIFICATIONS
+---------------------------------------------------
+1. Employee portal
+   - Nijer profile, attendance history, monthly summary, leave balance/request, attendance correction request dekhte parbe.
+   - Correction request manager/admin approve/reject korbe; direct attendance edit employee korte parbe na.
+2. Notifications
+   - Missed check-in/checkout reminder, leave decision, correction request decision, schedule change notification email/in-app-e pathate hobe.
+   - Existing Celery/Redis/email setup reuse; retry, duplicate delivery protection, user notification preferences add korte hobe.
+3. Optional check-in evidence
+   - Geolocation, office geofence, QR kiosk, ba device-based verification client-er proyojon hole evaluate korte hobe.
+   - Default-e continuous location tracking korbe na; collection purpose, consent, retention, access control clear korte hobe.
+
+PRIORITY 2 - PRODUCTION SECURITY AND RELIABILITY
+------------------------------------------------
+- Login/OTP/resend rate limit, OTP abuse protection, password reset, optional MFA, session/device revoke flow add korte hobe.
+- Secrets rotation, secure cookie/token storage review, CORS allowlist, dependency/image update process maintain korte hobe.
+- Automated PostgreSQL backup, restore drill, migration rollback/recovery procedure document korte hobe.
+- Structured logs, request/correlation ID, error monitoring, API/worker/queue health alerts setup korte hobe.
+- Attendance, leave, RBAC, and branch-level data access-er negative permission test rakhte hobe.
+
+PRIORITY 3 - INTEGRATION AND SCALE OPTIONS
+-----------------------------------------
+- Payroll product-er age approved attendance, overtime, leave, and employee data-r period-based CSV/XLSX/API export add koro; source totals-er sathe reconcile korte hobe.
+- Specific payroll/accounting vendor select hole authenticated integration, retry, idempotency, audit, and reconciliation plan koro.
+- Multiple client company ek deployment-e chalate hole tenant ID, tenant-scoped queries, tenant-aware RBAC, isolation tests, and migration strategy niye separate SaaS project plan korte hobe. Sudhu UI filter diye tenant isolation dhora jabe na.
+
+SUGGESTED DELIVERY ORDER
+------------------------
+Phase 1: dashboard role bug fix, backend access regression, and permissions audit.
+Phase 2: configurable attendance policy and holiday calendar.
+Phase 3: shifts/rosters, then leave request and approval integration.
+Phase 4: admin workflow, filtered report, CSV/XLSX export, and audit UI.
+Phase 5: employee self-service and Celery notifications.
+Phase 6: production security, backup/monitoring, then vendor integrations if required.
+
+Each phase-er age schema/API design review koro; model change hole Alembic migration likho. Router thin rakho, business rules service layer-e rakho, Pydantic schema diye request/response validate koro. User-facing validation/error message Banglay rakho ebong notun logic-e short explanatory code comment dao.
+
+ACCEPTANCE CHECKLIST
+--------------------
+[ ] Admin dashboard, employee self-service, and access-pending account-er behavior alada o correct.
+[ ] Employee onno employee-r record/API response dekhte pare na; admin endpoint unauthorized user reject kore.
+[ ] Weekend, holiday, late threshold, timezone, shift, leave, and overnight edge case test ache.
+[ ] Approved leave absent report-e bhul count hoy na; report filter/export totals database-er sathe mile.
+[ ] Role/permission changes, corrections, approvals, and exports audit log-e traceable.
+[ ] Alembic migration clean database-e apply hoy; existing data preserve/upgrade strategy documented.
+[ ] Automated tests, frontend syntax check, Docker build/health check, and backup restore drill pass.
+[ ] User-facing validation/error messages Banglay; secrets, password, OTP, token log/export hoy na.

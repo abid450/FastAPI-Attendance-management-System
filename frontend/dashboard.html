@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ড্যাশবোর্ড · অ্যাটেনডেন্স সিস্টেম</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--surface:#fff;--ink:#10231e;--muted:#5d716a;--line:#d3ded9;--brand:#0b6e4f;--brand-d:#085a41;
+  --brand-ink:#fff;--panel:#0b3d2e;--panel-ink:#e6f2ed;--accent:#e4572e;--late:#d98a1c;--ok:#127a4f;--danger:#c0392b;
+  --soft:#e3efe9;--ring:rgba(11,110,79,.28);
+  --font:"Hind Siliguri","Noto Sans Bengali","Segoe UI",Tahoma,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1512;--surface:#13201b;--ink:#e7f1ed;--muted:#8fa69d;--line:#27382f;
+  --brand:#2fa77d;--brand-d:#3fbf92;--brand-ink:#04140e;--panel:#071f17;--soft:#1b2d26;--ring:rgba(47,167,125,.35);
+  --danger:#ef6b5b;--ok:#4cc79a;--late:#e8a940;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.6;display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+button{font:inherit;cursor:pointer}
+/* sidebar */
+.side{background:var(--panel);color:var(--panel-ink);padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:10px;padding:0 10px 18px}
+.brand i{width:13px;height:13px;border-radius:50%;background:var(--accent)}
+.nav{display:grid;gap:4px}
+.nav button,.side .out{background:none;border:0;color:inherit;text-align:left;padding:10px 12px;border-radius:8px;opacity:.8}
+.nav button:hover,.side .out:hover{background:rgba(255,255,255,.08);opacity:1}
+.nav button.on{background:rgba(255,255,255,.14);opacity:1;font-weight:600}
+.side .out{margin-top:auto;color:#ffb4a8}
+:is(button,input):focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+/* main */
+.main{grid-column:2;padding:24px clamp(16px,3vw,36px) 40px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+h1{font-size:1.5rem;line-height:1.3}
+.sub{color:var(--muted)}
+.user{display:flex;align-items:center;gap:12px}
+.av{width:42px;height:42px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700}
+.user small{display:block;color:var(--muted);line-height:1.2}
+.demo{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--late);border-radius:8px;padding:9px 14px;font-size:.88rem;margin-bottom:18px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.stat span{color:var(--muted);font-size:.9rem}
+.stat b{display:block;font-size:2rem;line-height:1.2;margin-top:2px}
+.stat small{color:var(--muted)}
+.stat.p b{color:var(--ok)}.stat.l b{color:var(--late)}.stat.a b{color:var(--danger)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.grid2 .card:only-child{grid-column:1/-1}
+.card h2{font-size:1.05rem;margin-bottom:12px}
+/* punch */
+.punch{display:flex;flex-direction:column;gap:6px}
+.attendance-head{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:18px;padding:24px 28px;border-radius:18px;background:linear-gradient(120deg,#0b3d2e,#147957);color:#f2fbf6;box-shadow:0 12px 30px rgba(8,55,40,.16)}
+.attendance-head h2{font-size:1.45rem;margin:3px 0}.attendance-head p{color:rgba(242,251,246,.76)}
+.attendance-kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:700;color:#a8ddc6!important}
+.live-clock{min-width:180px;padding:12px 18px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(255,255,255,.08);text-align:center}
+.live-clock span,.live-clock strong{display:block}.live-clock span{font-size:.78rem;color:rgba(242,251,246,.72)}.live-clock strong{font-size:1.8rem;font-variant-numeric:tabular-nums;line-height:1.35}
+.punch-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,.8fr);gap:16px;margin-bottom:16px}
+.punch-panel{padding:24px;border-radius:16px;box-shadow:0 10px 28px rgba(16,35,30,.06)}
+.punch-panel-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.punch-panel-top h3{font-size:1.05rem}.punch-panel-top p,.punch-hint{color:var(--muted);font-size:.88rem}
+.punch-times{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.punch-time{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.punch-time span{display:block;color:var(--muted);font-size:.85rem}.punch-time b{display:block;margin-top:3px;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.punch-panel .btn{min-height:50px;border-radius:10px;box-shadow:0 5px 12px rgba(11,110,79,.18)}
+.punch-hint{display:block;margin-top:10px;text-align:center}
+.attendance-info{display:flex;flex-direction:column;gap:14px;padding:22px}
+.attendance-info h3{font-size:1rem}.attendance-info p{color:var(--muted);font-size:.9rem}
+.info-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:var(--soft);color:var(--brand);font-weight:700;font-size:1.15rem}
+.attendance-note{padding-top:14px;border-top:1px solid var(--line)}
+.now{font-size:2.2rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.pill{display:inline-block;padding:2px 12px;border-radius:99px;font-size:.85rem;font-weight:600;background:var(--soft);color:var(--muted)}
+.pill.P{background:rgba(18,122,79,.14);color:var(--ok)}.pill.L{background:rgba(217,138,28,.16);color:var(--late)}
+.pill.A{background:rgba(192,57,43,.14);color:var(--danger)}.pill.H{background:var(--soft);color:var(--muted)}
+.times{display:flex;gap:24px;margin:6px 0 10px;color:var(--muted);font-size:.92rem}.times b{color:var(--ink);display:block}
+.btn{border:0;border-radius:8px;padding:12px 16px;font-weight:600;background:var(--brand);color:var(--brand-ink);width:100%}
+.btn:hover{background:var(--brand-d)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--brand);color:var(--brand)}
+.btn.sm{width:auto;padding:6px 14px}
+/* calendar + chart */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:520px}
+.cal b{font-weight:500;font-size:.78rem;color:var(--muted);text-align:center}
+.cal i{font-style:normal;aspect-ratio:1;border-radius:7px;display:grid;place-items:center;font-size:.82rem;background:var(--soft);color:var(--muted)}
+.cal i.P{background:var(--ok);color:#fff}.cal i.L{background:var(--late);color:#fff}.cal i.A{background:var(--danger);color:#fff}
+.cal i.t{outline:2px solid var(--brand);outline-offset:1px}.cal i.e{background:none}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:.8rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--ok)}
+.legend .l::before{background:var(--late)}.legend .a::before{background:var(--danger)}.legend .h::before{background:var(--soft);border:1px solid var(--line)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:8px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:.78rem;color:var(--muted)}
+.bar div{width:100%;max-width:38px;border-radius:6px 6px 0 0;background:var(--brand);min-height:3px}
+.bar.z div{background:var(--line)}
+/* table */
+.tools{display:flex;align-items:center;gap:10px;margin-bottom:12px}.tools b{min-width:9ch;text-align:center}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:.85rem}
+tr:last-child td{border:0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 22px}dt{color:var(--muted)}dd{font-weight:600;word-break:break-all}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;max-width:420px}
+#toasts{position:fixed;top:16px;right:16px;display:grid;gap:8px;z-index:9;max-width:min(92vw,360px)}
+.toast{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;border-left:5px solid var(--ok);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.err{border-color:var(--danger)}
+[hidden]{display:none!important}
+.access-pending{grid-column:1/-1;min-height:100vh;display:grid;place-items:center;padding:24px}.access-pending .card{width:min(100%,540px);padding:34px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 20px 60px rgba(16,35,30,.1)}.access-pending h1{margin-bottom:10px}.access-pending p{color:var(--muted);margin-bottom:20px}.access-pending .btn{max-width:220px}.records-pager{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;color:var(--muted)}.records-pager button{width:auto}.admin-row{color:var(--muted);font-size:.8rem}
+@media (max-width:980px){.grid2{grid-template-columns:1fr}}
+@media (max-width:760px){.attendance-head{align-items:flex-start;flex-direction:column;padding:20px}.live-clock{width:100%;text-align:left}.punch-layout{grid-template-columns:1fr}}
+@media (max-width:760px){
+  body{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;align-items:center;padding:10px 12px;overflow-x:auto}
+  .brand{padding:0 8px 0 0}.nav{display:flex}.side .out{margin:0 0 0 auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="side" id="sidebar" hidden>
+  <div class="brand"><i></i>অ্যাটেনডেন্স</div>
+  <nav class="nav">
+    <button data-v="overview" class="on">ওভারভিউ</button>
+    <button data-v="log">হাজিরা লগ</button>
+    <button data-v="attendance">চেক-ইন / চেক-আউট</button>
+    <button data-v="profile">প্রোফাইল</button>
+  </nav>
+  <button class="out" id="logoutBtn">লগআউট</button>
+</aside>
+
+<main class="main" id="dashboardMain" hidden>
+  <header class="top">
+    <div><h1 id="hello">স্বাগতম</h1><p class="sub" id="today"></p></div>
+    <div class="user"><div class="av" id="av">U</div><div><b id="uname">...</b><small id="urole"></small></div></div>
+  </header>
+  <div class="demo" id="dashboardNotice" hidden></div>
+
+  <!-- ATTENDANCE -->
+  <section data-v="attendance" hidden>
+    <div class="attendance-head">
+      <div>
+        <p class="attendance-kicker">আজকের উপস্থিতি</p>
+        <h2>চেক-ইন / চেক-আউট</h2>
+        <p>আজকের হাজিরা দেখুন এবং সময়মতো পাঞ্চ করুন।</p>
+      </div>
+      <div class="live-clock"><span>বর্তমান সময়</span><strong id="now">--:--</strong><span id="attendanceDate"></span></div>
+    </div>
+    <div class="punch-layout">
+      <div class="card punch-panel">
+        <div class="punch-panel-top"><div><h3>আজকের হাজিরা</h3><p>আপনার চেক-ইন ও চেক-আউটের সময় এখানে দেখা যাবে।</p></div><span class="pill" id="pill">-</span></div>
+        <div class="punch-times">
+          <div class="punch-time"><span>চেক-ইন</span><b id="tIn">—</b></div>
+          <div class="punch-time"><span>চেক-আউট</span><b id="tOut">—</b></div>
+        </div>
+        <button class="btn" id="punchBtn">Check in</button>
+        <small class="punch-hint">চেক-আউট করলে আজকের হাজিরা সম্পন্ন হবে।</small>
+      </div>
+      <aside class="card attendance-info">
+        <div class="info-mark">i</div>
+        <h3>যেভাবে কাজ করে</h3>
+        <p>কাজ শুরু করার সময় চেক-ইন করুন। শিফট শেষে চেক-আউট করলে পুরো কর্মসময় রেকর্ড হবে।</p>
+        <p class="attendance-note">আপনার স্থানীয় সময় উপরে দেখানো হচ্ছে।</p>
+      </aside>
+    </div>
+  </section>
+  <!-- OVERVIEW -->
+  <section data-v="overview">
+    <div class="cards">
+      <div class="card stat p"><span id="sPLabel">উপস্থিত (এ মাসে)</span><b id="sP">0</b><small id="sRate"></small></div>
+      <div class="card stat l"><span id="sLLabel">দেরি</span><b id="sL">0</b><small id="sLSmall">১০:০০ এর পরে</small></div>
+      <div class="card stat a"><span id="sALabel">অনুপস্থিত</span><b id="sA">0</b><small id="sASmall">কর্মদিবসে</small></div>
+      <div class="card stat"><span id="sHLabel">মোট কর্মঘণ্টা</span><b id="sH">0</b><small id="sHSmall">এ মাসে</small></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>গত ৭ দিনের কর্মঘণ্টা</h2><div class="bars" id="bars"></div></div>
+    </div>
+    <div class="card" id="calendarCard">
+      <h2 id="calTitle">মাসিক ক্যালেন্ডার</h2>
+      <div class="cal" id="cal"></div>
+      <div class="legend"><span>উপস্থিত</span><span class="l">দেরি</span><span class="a">অনুপস্থিত</span><span class="h">ছুটি</span></div>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section data-v="log" hidden>
+    <div class="card">
+      <div class="tools">
+        <button class="btn ghost sm" id="prevM" aria-label="আগের মাস">&larr;</button>
+        <b id="logMonth"></b>
+        <button class="btn ghost sm" id="nextM" aria-label="পরের মাস">&rarr;</button>
+      </div>
+      <form id="attendanceSearchForm" class="tools" hidden style="margin:14px 0">
+        <input id="attendanceSearch" type="search" maxlength="120" placeholder="Employee ID/code, name, ba email diye search korun" aria-label="Employee ID, name, ba email diye attendance search">
+        <button class="btn sm" type="submit">Search</button>
+      </form>
+      <div class="wrap"><table>
+        <thead><tr><th id="employeeColumn" hidden>কর্মী</th><th>তারিখ</th><th>বার</th><th>চেক-ইন</th><th>চেক-আউট</th><th>সময়</th><th>অবস্থা</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <div class="records-pager" id="recordsPager" hidden>
+        <button class="btn ghost sm" id="recordsPrev">আগের রেকর্ড</button>
+        <span id="recordsPage"></span>
+        <button class="btn ghost sm" id="recordsNext">পরের রেকর্ড</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section data-v="profile" hidden>
+    <div class="card" style="max-width:560px">
+      <h2>আমার অ্যাকাউন্ট</h2>
+      <dl>
+        <dt>নাম</dt><dd id="pName">-</dd>
+        <dt>ইমেইল</dt><dd id="pMail">-</dd>
+        <dt>ফোন</dt><dd id="pPhone">-</dd>
+        <dt>ইউজার আইডি</dt><dd id="pId">-</dd>
+        <dt>ভূমিকা</dt><dd id="pRole">-</dd>
+        <dt>ইমেইল অবস্থা</dt><dd id="pVer">-</dd>
+        <dt>টোকেনের মেয়াদ</dt><dd id="pExp">-</dd>
+      </dl>
+      <div class="row2">
+        <button class="btn ghost" id="refreshBtn">টোকেন রিফ্রেশ</button>
+        <button class="btn ghost" id="logoutBtn2">লগআউট</button>
+      </div>
+    </div>
+  </section>
+</main>
+<section class="access-pending" id="accessPending" hidden>
+  <div class="card">
+    <h1>অ্যাকাউন্ট যাচাই চলছে</h1>
+    <p id="pendingMessage">আপনার Employee profile এখনো সক্রিয়ভাবে যুক্ত হয়নি। অ্যাক্সেসের জন্য Admin/HR-এর সঙ্গে যোগাযোগ করুন।</p>
+    <button class="btn" id="pendingLogout">লগআউট</button>
+  </div>
+</section>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* ===== কনফিগ ===== */
+const API_BASE = `${window.location.protocol}//${window.location.hostname}:8000/api/v1`;
+/* হাজিরার API তৈরি হলে এখানে যুক্ত করুন:
+   GET  /attendance/me?month=YYYY-MM   POST /attendance/check-in   POST /attendance/check-out */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const bn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const pad = n => String(n).padStart(2, "0");
+const DAYS = ["রবি","সোম","মঙ্গল","বুধ","বৃহ","শুক্র","শনি"];
+const LBL = { P: "উপস্থিত", L: "দেরি", A: "অনুপস্থিত", H: "ছুটি", T: "চেক-ইন বাকি" };
+
+/* ===== টোকেন + API (লগইন পেজের মতোই) ===== */
+const tok = {
+  get a() { try { return localStorage.getItem("access_token"); } catch { return null; } },
+  get r() { try { return localStorage.getItem("refresh_token"); } catch { return null; } },
+  set(a, r) { try { localStorage.setItem("access_token", a); localStorage.setItem("refresh_token", r); } catch {} },
+  clear() { try { localStorage.removeItem("access_token"); localStorage.removeItem("refresh_token"); } catch {} }
+};
+const jwt = t => { try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch { return null; } };
+function toast(m, type = "ok") {
+  const t = document.createElement("div"); t.className = "toast" + (type === "err" ? " err" : ""); t.textContent = m;
+  $("#toasts").appendChild(t); setTimeout(() => t.remove(), 4000);
+}
+async function api(path, { method = "GET", body, auth = true } = {}, retry = true) {
+  const h = {}; if (body) h["Content-Type"] = "application/json";
+  if (auth && tok.a) h.Authorization = "Bearer " + tok.a;
+  const res = await fetch(API_BASE + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(8000) });
+  const d = await res.json().catch(() => ({}));
+  if (res.status === 401 && auth && retry && tok.r && path !== "/auth/refresh" && await doRefresh()) return api(path, { method, body, auth }, false);
+  if (!res.ok) throw new Error(typeof d.detail === "string" ? d.detail : "অনুরোধ ব্যর্থ (" + res.status + ")");
+  return d;
+}
+async function doRefresh() {
+  try {
+    const d = await api("/auth/refresh", { method: "POST", body: { refresh_token: tok.r }, auth: false }, false);
+    tok.set(d.access_token, d.refresh_token); return true;
+  } catch { return false; }
+}
+const leave = () => { tok.clear(); location.replace("index.html"); };
+async function logout() { try { await api("/auth/logout", { method: "POST" }, false); } catch {} leave(); }
+
+/* ===== হাজিরার ডেটা (ডেমো: localStorage) ===== */
+let me;
+let accessMode = null;
+let allowedSections = [];
+let adminSummary = null;
+let adminRows = [];
+let adminTotal = 0;
+let adminOffset = 0;
+let adminSearch = "";
+const adminLimit = 50;
+const key = (y, m) => `att:${me.id}:${y}-${pad(m + 1)}`;
+const iso = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+const off = (y, m, d) => [5, 6].includes(new Date(y, m, d).getDay());   // শুক্র, শনি
+const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const hrs = r => r && r.i && r.o ? (mins(r.o) - mins(r.i)) / 60 : 0;
+const durationLabel = total => {
+  if (total == null) return "—";
+  const hours = Math.floor(total / 60), minutes = total % 60;
+  if (hours && minutes) return `${bn(hours)} ঘণ্টা ${bn(minutes)} মিনিট`;
+  if (hours) return `${bn(hours)} ঘণ্টা`;
+  return `${bn(minutes)} মিনিট`;
+};
+const tm = t => { if (!t) return "—"; const [h, m] = t.split(":").map(Number); return bn(pad(h % 12 || 12) + ":" + pad(m)) + (h < 12 ? " AM" : " PM"); };
+const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const attendanceCache = new Map();
+let attendanceTimezone = "Asia/Dhaka";
+function attendanceNow() {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: attendanceTimezone, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  }).formatToParts(new Date()).map(part => [part.type, part.value]));
+  return new Date(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+}
+function load(y, m) { return attendanceCache.get(key(y, m)) || {}; }
+const rec1 = (y, m, d) => load(y, m)[iso(y, m, d)] || (off(y, m, d) ? { s: "H" } : null);
+function toClock(value) {
+  if (!value) return null;
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: attendanceTimezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).format(new Date(value));
+}
+function storeAttendanceMonth(result, y, m) {
+  attendanceTimezone = result.timezone || attendanceTimezone;
+  const records = {};
+  for (const day of result.days) {
+    const status = { present: "P", late: "L", absent: "A", holiday: "H", pending: "T" }[day.status] || "A";
+    records[day.work_date] = { s: status, i: toClock(day.check_in_at), o: toClock(day.check_out_at), minutes: day.duration_minutes };
+  }
+  attendanceCache.set(key(y, m), records);
+  return records;
+}
+async function fetchMonth(y, m) {
+  const first = iso(y, m, 1), last = iso(y, m, new Date(y, m + 1, 0).getDate());
+  const result = await api(`/attendance/me?start_date=${first}&end_date=${last}`);
+  return storeAttendanceMonth(result, y, m);
+}
+async function fetchCurrentMonth() {
+  const result = await api("/attendance/me");
+  const [year, month] = result.start_date.split("-").map(Number);
+  logY = year; logM = month - 1;
+  return storeAttendanceMonth(result, logY, logM);
+}
+async function fetchAdminSummary(y = logY, m = logM) {
+  adminSummary = await api(`/attendance/admin-summary?year=${y}&month=${m + 1}`);
+  return adminSummary;
+}
+async function fetchAdminRecords() {
+  const first = iso(logY, logM, 1), last = iso(logY, logM, new Date(logY, logM + 1, 0).getDate());
+  const params = new URLSearchParams({ start_date: first, end_date: last, limit: adminLimit, offset: adminOffset });
+  if (adminSearch) params.set("search", adminSearch);
+  const result = await api(`/attendance?${params}`);
+  adminRows = result.items || [];
+  adminTotal = result.total || 0;
+  return result;
+}
+function renderPunchStatus() {
+  if (!me.employee_id || me.employee_status !== "active") return;
+  const n = attendanceNow(), r = rec1(n.getFullYear(), n.getMonth(), n.getDate());
+  const holiday = r && r.s === "H", pill = $("#pill"), button = $("#punchBtn");
+  pill.className = "pill " + (r ? r.s : "");
+  pill.textContent = holiday ? "আজ ছুটির দিন" : r && r.i ? LBL[r.s] : "এখনো চেক-ইন হয়নি";
+  $("#tIn").textContent = tm(r && r.i);
+  $("#tOut").textContent = tm(r && r.o);
+  button.disabled = holiday || !!(r && r.o);
+  button.textContent = holiday ? "আজ হাজিরা নেই" : !r || !r.i ? "চেক-ইন করুন" : !r.o ? "চেক-আউট করুন" : "আজকের হাজিরা সম্পন্ন";
+}
+function renderAdminOverview() {
+  if (!adminSummary) return;
+  const summary = adminSummary;
+  $("#sPLabel").textContent = "মোট হাজিরা রেকর্ড";
+  $("#sLLabel").textContent = "দেরিতে চেক-ইন";
+  $("#sALabel").textContent = "সক্রিয় কর্মী";
+  $("#sHLabel").textContent = "মোট কর্মঘণ্টা";
+  $("#sLSmall").textContent = "নির্বাচিত মাসে";
+  $("#sASmall").textContent = "বর্তমানে";
+  $("#sHSmall").textContent = "নির্বাচিত মাসে";
+  $("#sP").textContent = bn(summary.checkins);
+  $("#sL").textContent = bn(summary.late_checkins);
+  $("#sA").textContent = bn(summary.active_employees);
+  $("#sH").textContent = durationLabel(summary.total_minutes);
+  $("#sRate").textContent = new Date(summary.year, summary.month - 1, 1)
+    .toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
+
+  const daily = new Map(summary.daily.map(day => [day.work_date, day]));
+  const recent = summary.daily.slice(-7), maxHours = Math.max(1, ...recent.map(day => day.hours_worked));
+  const bars = $("#bars"); bars.innerHTML = "";
+  recent.forEach(day => {
+    const dt = new Date(day.work_date + "T12:00:00"), hours = Number(day.hours_worked || 0);
+    const bar = document.createElement("div"); bar.className = "bar" + (hours ? "" : " z");
+    bar.innerHTML = `<span>${hours ? bn(hours.toFixed(1)) : ""}</span><div style="height:${Math.max(hours ? 4 : 0, hours / maxHours * 100)}%"></div><span>${DAYS[dt.getDay()]}</span>`;
+    bars.appendChild(bar);
+  });
+
+  const today = attendanceNow(), year = summary.year, month = summary.month - 1;
+  const cal = $("#cal"); cal.innerHTML = DAYS.map(day => `<b>${day}</b>`).join("");
+  for (let padDays = 0; padDays < new Date(year, month, 1).getDay(); padDays++) cal.insertAdjacentHTML("beforeend", "<i class='e'></i>");
+  for (let day = 1; day <= new Date(year, month + 1, 0).getDate(); day++) {
+    const dateKey = iso(year, month, day), record = daily.get(dateKey);
+    const isWeekend = [5, 6].includes(new Date(year, month, day).getDay());
+    const status = isWeekend ? "H" : record && record.checkins ? (record.late_checkins ? "L" : "P") : "A";
+    const cell = document.createElement("i");
+    cell.className = `${status}${day === today.getDate() && month === today.getMonth() && year === today.getFullYear() ? " t" : ""}`;
+    cell.textContent = bn(day);
+    cell.title = isWeekend ? "সাপ্তাহিক ছুটি" : `${bn(record?.checkins || 0)}টি হাজিরা রেকর্ড, ${bn(record?.late_checkins || 0)}টি দেরি`;
+    cal.appendChild(cell);
+  }
+  $("#calTitle").textContent = "নির্বাচিত মাসের হাজিরা";
+  const legend = $("#calendarCard .legend");
+  if (legend) ["রেকর্ড আছে", "দেরি হয়েছে", "রেকর্ড নেই", "ছুটি"].forEach((label, index) => {
+    if (legend.children[index]) legend.children[index].textContent = label;
+  });
+  if (me.employee_id && me.employee_status === "active") renderPunchStatus();
+}
+function renderOverview() {
+  if (accessMode === "admin") return renderAdminOverview();
+  const n = attendanceNow(), y = n.getFullYear(), m = n.getMonth(), rec = load(y, m), vals = Object.values(rec);
+  const P = vals.filter(r => r.s === "P" || r.s === "L").length, L = vals.filter(r => r.s === "L").length,
+        A = vals.filter(r => r.s === "A").length, H = vals.reduce((a, r) => a + hrs(r), 0), work = P + A;
+  $("#sP").textContent = bn(P); $("#sL").textContent = bn(L); $("#sA").textContent = bn(A); $("#sH").textContent = bn(H.toFixed(1));
+  $("#sRate").textContent = work ? "উপস্থিতির হার " + bn(Math.round(P / work * 100)) + "%" : "";
+
+  const r = rec1(y, m, n.getDate()), holiday = r && r.s === "H";
+  const pill = $("#pill"), btn = $("#punchBtn");
+  pill.className = "pill " + (r ? r.s : ""); pill.textContent = holiday ? "আজ ছুটির দিন" : r && r.i ? LBL[r.s] : "এখনো চেক-ইন হয়নি";
+  $("#tIn").textContent = tm(r && r.i); $("#tOut").textContent = tm(r && r.o);
+  btn.disabled = holiday || !!(r && r.o);
+  btn.textContent = holiday ? "আজ হাজিরা নেই" : !r || !r.i ? "চেক-ইন করুন" : !r.o ? "চেক-আউট করুন" : "আজকের হাজিরা সম্পন্ন";
+
+  // গত ৭ দিন
+  const bars = $("#bars"); bars.innerHTML = "";
+  const list = [...Array(7)].map((_, k) => new Date(y, m, n.getDate() - 6 + k)), max = 10;
+  list.forEach(dt => {
+    const h = hrs(rec1(dt.getFullYear(), dt.getMonth(), dt.getDate()));
+    const b = document.createElement("div"); b.className = "bar" + (h ? "" : " z");
+    b.innerHTML = `<span>${h ? bn(h.toFixed(1)) : ""}</span><div style="height:${Math.min(h / max, 1) * 100}%"></div><span>${DAYS[dt.getDay()]}</span>`;
+    bars.appendChild(b);
+  });
+
+  // ক্যালেন্ডার
+  const cal = $("#cal"); cal.innerHTML = DAYS.map(d => `<b>${d}</b>`).join("");
+  for (let k = 0; k < new Date(y, m, 1).getDay(); k++) cal.insertAdjacentHTML("beforeend", "<i class='e'></i>");
+  for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+    const x = rec1(y, m, d);
+    cal.insertAdjacentHTML("beforeend", `<i class="${x ? x.s : ""}${d === n.getDate() ? " t" : ""}">${bn(d)}</i>`);
+  }
+  $("#calTitle").textContent = n.toLocaleDateString("bn-BD", { month: "long", year: "numeric" }) + " এর ক্যালেন্ডার";
+}
+async function punch() {
+  const n = attendanceNow(), y = n.getFullYear(), m = n.getMonth(), r = rec1(y, m, n.getDate());
+  const action = r && r.i && !r.o ? "check-out" : "check-in";
+  const button = $("#punchBtn"); button.disabled = true;
+  try {
+    await api(`/attendance/${action}`, { method: "POST" });
+    await fetchMonth(y, m);
+    renderOverview();
+    if (!$("section[data-v=log]").hidden && logY === y && logM === m) renderLog();
+    toast(action === "check-in" ? "চেক-ইন সফল হয়েছে" : "চেক-আউট সফল হয়েছে");
+  } catch (error) {
+    toast(error.message || "হাজিরা রেকর্ড করা যায়নি", "err");
+    button.disabled = false;
+  }
+}
+let logY, logM;
+function renderLog() {
+  if (accessMode === "admin") return renderAdminLog();
+  $("#attendanceSearchForm").hidden = true;
+  $("#employeeColumn").hidden = true;
+  $("#recordsPager").hidden = true;
+  $("#logMonth").textContent = new Date(logY, logM, 1).toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
+  const n = attendanceNow(), rows = [];
+  for (let d = new Date(logY, logM + 1, 0).getDate(); d >= 1; d--) {
+    const dt = new Date(logY, logM, d); if (dt > n) continue;
+    const r = rec1(logY, logM, d) || { s: "A" };
+    rows.push(`<tr><td>${bn(pad(d))}/${bn(pad(logM + 1))}/${bn(logY)}</td><td>${DAYS[dt.getDay()]}</td><td>${tm(r.i)}</td><td>${tm(r.o)}</td>
+      <td>${durationLabel(r.minutes)}</td><td><span class="pill ${r.s}">${LBL[r.s]}</span></td></tr>`);
+  }
+  $("#rows").innerHTML = rows.join("") || `<tr><td colspan="6">কোনো তথ্য নেই</td></tr>`;
+}
+function renderAdminLog() {
+  $("#attendanceSearchForm").hidden = false;
+  $("#attendanceSearch").value = adminSearch;
+  $("#employeeColumn").hidden = false;
+  $("#logMonth").textContent = new Date(logY, logM, 1).toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
+  const n = attendanceNow();
+  const rows = adminRows.map(record => {
+    const dt = new Date(record.work_date + "T12:00:00");
+    const status = { present: "P", late: "L" }[record.status] || "A";
+    const employee = `${escapeHtml(record.employee_name)} <small class="admin-row">(${escapeHtml(record.employee_code)} · ${escapeHtml(record.employee_email || "")})</small>`;
+    return `<tr><td>${employee}</td><td>${bn(pad(dt.getDate()))}/${bn(pad(logM + 1))}/${bn(logY)}</td><td>${DAYS[dt.getDay()]}</td><td>${tm(toClock(record.check_in_at))}</td><td>${tm(toClock(record.check_out_at))}</td><td>${durationLabel(record.duration_minutes)}</td><td><span class="pill ${status}">${LBL[status]}</span></td></tr>`;
+  });
+  $("#rows").innerHTML = rows.join("") || `<tr><td colspan="7">কোনো হাজিরার তথ্য নেই</td></tr>`;
+  const pager = $("#recordsPager");
+  pager.hidden = adminTotal <= adminLimit;
+  $("#recordsPrev").disabled = adminOffset <= 0;
+  $("#recordsNext").disabled = adminOffset + adminLimit >= adminTotal;
+  $("#recordsPage").textContent = `${bn(adminOffset + 1)}–${bn(Math.min(adminOffset + adminLimit, adminTotal))} / ${bn(adminTotal)}`;
+  if (n.getFullYear() === logY && n.getMonth() === logM) $("#nextM").disabled = true;
+  else $("#nextM").disabled = false;
+}
+function renderProfile() {
+  const p = jwt(tok.a) || {};
+  $("#pName").textContent = me.name; $("#pMail").textContent = me.email || "—"; $("#pPhone").textContent = me.phone || "—";
+  $("#pVer").textContent = me.verified === undefined ? "—" : me.verified ? "ভেরিফাইড" : "ভেরিফাইড নয়"; $("#pId").textContent = bn(me.id);
+  $("#pRole").textContent = me.roles.join(", ") || me.role;
+  const left = Math.max(0, (p.exp || 0) - Math.floor(Date.now() / 1000));
+  $("#pExp").textContent = left ? bn(Math.floor(left / 60)) + " মিনিট " + bn(left % 60) + " সেকেন্ড বাকি" : "মেয়াদ শেষ";
+}
+async function view(v) {
+  if (!allowedSections.includes(v)) return;
+  $$('[data-v]').forEach(e => { if (e.tagName === "SECTION") e.hidden = e.dataset.v !== v; else e.classList.toggle("on", e.dataset.v === v); });
+  if (v === "log") { try { if (accessMode === "admin") { adminOffset = 0; await fetchAdminRecords(); } else await fetchMonth(logY, logM); renderLog(); } catch (error) { toast(error.message, "err"); } }
+  if (v === "overview" && accessMode === "admin") { try { await fetchAdminSummary(); renderOverview(); } catch (error) { toast(error.message, "err"); } }
+  if (v === "profile") renderProfile();
+}
+/* ===== শুরু ===== */
+function paintUser() {
+  const n = attendanceNow(), h = n.getHours();
+  $("#hello").textContent = (h < 12 ? "শুভ সকাল" : h < 17 ? "শুভ অপরাহ্ণ" : "শুভ সন্ধ্যা") + ", " + me.name.split(" ")[0];
+  $("#today").textContent = n.toLocaleDateString("bn-BD", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  $("#attendanceDate").textContent = $("#today").textContent;
+  $("#uname").textContent = me.name; $("#urole").textContent = me.role;
+  $("#av").textContent = (me.name.replace("ইউজার #", "") || "U")[0].toUpperCase();
+}
+async function boot() {
+  let tokenPayload = tok.a && jwt(tok.a);
+  if (!tokenPayload || tokenPayload.exp * 1000 < Date.now()) { if (tok.r && await doRefresh()) tokenPayload = jwt(tok.a); else return leave(); }
+  me = { id: Number(tokenPayload.sub), role: tokenPayload.role || "user", roles: [], name: "ইউজার #" + bn(tokenPayload.sub), email: "" };
+  const current = attendanceNow(); logY = current.getFullYear(); logM = current.getMonth();
+  const updateClock = () => { const clock = $("#now"); if (clock) clock.textContent = attendanceNow().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); };
+  updateClock();
+  setInterval(updateClock, 1000);
+  try {
+    const u = await api("/users/me");
+    me.name = ((u.first_name || "") + " " + (u.last_name || "")).trim() || me.name;
+    me.email = u.email || ""; me.phone = u.phone || ""; me.verified = u.is_verified;
+    me.roles = u.roles || []; me.role = me.roles.join(", ") || u.role || "user";
+    me.is_superuser = !!u.is_superuser; me.employee_id = u.employee_id; me.employee_status = u.employee_status;
+    // Role and active employee profile diye dashboard-er menu o API flow niyontron kore.
+    accessMode = me.is_superuser || me.roles.includes("admin") ? "admin" : me.employee_id && me.employee_status === "active" ? "employee" : "pending";
+    if (accessMode === "pending") { $("#accessPending").hidden = false; return; }
+    allowedSections = accessMode === "admin" ? ["overview", "log", "profile", ...(me.employee_id && me.employee_status === "active" ? ["attendance"] : [])] : ["attendance", "log"];
+    $$(".nav button").forEach(button => { button.hidden = !allowedSections.includes(button.dataset.v); });
+    $("#sidebar").hidden = false; $("#dashboardMain").hidden = false;
+    const initialView = accessMode === "admin" ? "overview" : "attendance";
+    $$('section[data-v]').forEach(section => { section.hidden = section.dataset.v !== initialView || !allowedSections.includes(section.dataset.v); });
+    $$(".nav button").forEach(button => button.classList.toggle("on", button.dataset.v === initialView));
+    if (me.employee_id && me.employee_status === "active") await fetchCurrentMonth();
+    if (accessMode === "admin") await fetchAdminSummary();
+    paintUser(); renderOverview();
+    if (me.employee_id && me.employee_status === "active") renderPunchStatus();
+  } catch (error) { toast(error.message || "ড্যাশবোর্ড লোড করা যায়নি", "err"); }
+}
+boot();
+$("#pendingLogout").addEventListener("click", logout);
+$$(".nav button").forEach(button => button.addEventListener("click", () => { void view(button.dataset.v); }));
+$("#punchBtn").addEventListener("click", punch);
+$("#logoutBtn").addEventListener("click", logout);
+$("#logoutBtn2").addEventListener("click", logout);
+$("#refreshBtn").addEventListener("click", async () => { if (await doRefresh()) { toast("টোকেন রিফ্রেশ হয়েছে"); renderProfile(); } else toast("রিফ্রেশ ব্যর্থ", "err"); });
+async function changeMonth(delta) {
+  const next = new Date(logY, logM + delta, 1), now = attendanceNow();
+  if (next > new Date(now.getFullYear(), now.getMonth(), 1)) return;
+  logY = next.getFullYear(); logM = next.getMonth(); adminOffset = 0;
+  try { if (accessMode === "admin") { await fetchAdminSummary(); await fetchAdminRecords(); } else await fetchMonth(logY, logM); renderLog(); if (accessMode === "admin") renderOverview(); }
+  catch (error) { toast(error.message, "err"); }
+}
+$("#prevM").addEventListener("click", () => changeMonth(-1));
+$("#nextM").addEventListener("click", () => changeMonth(1));
+$("#attendanceSearchForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (accessMode !== "admin") return;
+  adminSearch = $("#attendanceSearch").value.trim(); adminOffset = 0;
+  try { await fetchAdminRecords(); renderAdminLog(); }
+  catch (error) { toast(error.message, "err"); }
+});
+$("#recordsPrev").addEventListener("click", async () => { adminOffset = Math.max(0, adminOffset - adminLimit); try { await fetchAdminRecords(); renderAdminLog(); } catch (error) { toast(error.message, "err"); } });
+$("#recordsNext").addEventListener("click", async () => { adminOffset += adminLimit; try { await fetchAdminRecords(); renderAdminLog(); } catch (error) { toast(error.message, "err"); } });</script>
+</body>
+</html>

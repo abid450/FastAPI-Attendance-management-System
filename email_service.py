@@ -2,6 +2,7 @@
 import aiosmtplib
 from email.message import EmailMessage
 from email.utils import formataddr
+from html import escape
 from config import settings
 
 
@@ -111,5 +112,21 @@ def build_welcome_html(first_name: str) -> str:
       <p style="color:#5d716a;font-size:14px;margin-top:24px">
         ধন্যবাদ,<br>{settings.APP_NAME} টিম
       </p>
+    </div>
+    """
+
+
+def build_employee_credentials_html(first_name: str, employee_code: str, temporary_password: str) -> str:
+    name = escape(first_name)
+    employee_id = escape(employee_code)
+    password = escape(temporary_password)
+    return f"""
+    <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:28px;color:#17251f">
+      <h2 style="color:#0b6e4f">Welcome to {escape(settings.APP_NAME)}, {name}</h2>
+      <p>Your employee account is ready. Use these credentials to sign in:</p>
+      <p><strong>Employee ID:</strong> {employee_id}<br>
+         <strong>Temporary password:</strong> {password}</p>
+      <p>For your security, sign in and change this temporary password as soon as possible.</p>
+      <p>If you were not expecting this account, contact your administrator.</p>
     </div>
     """

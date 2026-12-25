@@ -8,7 +8,7 @@ from alembic import context
 
 from database import Base
 from config import settings
-from models import User  # সব মডেল এখানে import করুন
+import app.models  # noqa: F401 - register model metadata  # সব মডেল এখানে import করুন
 
 config = context.config
 # URL এ % থাকলে configparser ভেঙে যায়, তাই %% করে দিতে হয়
